@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<title>EDITION</title>
+<meta property="og:title" content="EDITION">
+<meta property="og:description" content="받은 주소로만 열리는 자료입니다.">
+<style>
+html,body{margin:0;background:#F2F1ED;color:#15171B;font-family:Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
+#lock{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px;box-sizing:border-box}
+#lock .box{max-width:420px;width:100%;border-top:2px solid #15171B;padding-top:16px}
+#lock .t{font-size:12.5px;font-weight:800;letter-spacing:.14em;margin-bottom:14px}
+#lock p{font-size:16px;line-height:1.6;margin:0;color:#3A3D44;word-break:keep-all}
+</style>
+</head>
+<body>
+<div id="lock"><div class="box"><div class="t">EDITION</div><p id="lmsg">여는 중입니다.</p></div></div>
+<script>
+(function(){
+var msg=document.getElementById('lmsg'),SK='ed-175-k';
+function fromUrl(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;}
+function fail(t){msg.textContent=t;}
+async function start(){
+ if(!window.crypto||!crypto.subtle){fail('이 브라우저에서는 열 수 없습니다. 크롬이나 사파리 최신 버전으로 열어 주세요.');return;}
+ var k=null,s=null;
+ try{k=new URLSearchParams(location.hash.slice(1)).get('k');}catch(e){}
+ try{s=sessionStorage.getItem(SK);}catch(e){}
+ var cand=k||s;
+ if(!cand){fail('받은 주소 전체로 열어야 보입니다. 주소가 잘렸다면 보낸 사람에게 다시 받아 주세요.');return;}
+ var buf;
+ try{var r=await fetch('d.bin',{cache:'no-store'});if(!r.ok)throw 0;buf=new Uint8Array(await r.arrayBuffer());}
+ catch(e){fail('자료를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.');return;}
+ var html;
+ try{var key=await crypto.subtle.importKey('raw',fromUrl(cand),'AES-GCM',false,['decrypt']);var pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.subarray(0,12)},key,buf.subarray(12));html=new TextDecoder().decode(pt);}
+ catch(e){fail('주소의 열쇠가 맞지 않습니다. 받은 주소 전체로 다시 열어 주세요.');return;}
+ try{sessionStorage.setItem(SK,cand);}catch(e){}
+ var doc=new DOMParser().parseFromString(html,'text/html');
+ document.head.innerHTML=doc.head.innerHTML;
+ document.body.innerHTML=doc.body.innerHTML;
+ document.addEventListener('click',function(e){
+  var a=e.target&&e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;
+  e.preventDefault();
+  var el=document.getElementById(a.getAttribute('href').slice(1));
+  if(el)window.scrollTo({top:el.getBoundingClientRect().top+window.scrollY-58,behavior:'smooth'});
+ });
+}
+start();
+})();
+</script>
+</body>
+</html>
