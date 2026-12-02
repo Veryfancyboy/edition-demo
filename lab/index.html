@@ -9,43 +9,31 @@
 <title>실험 보고서 No.000</title>
 <meta property="og:title" content="실험 보고서 No.000">
 <meta property="og:description" content="받은 주소로만 열리는 보고서입니다.">
-<meta property="og:image" content="https://veryfancyboy.github.io/edition-demo/lab/og.jpg">
+<meta property="og:image" content="https://edition.ooo/proposal-lab-og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://veryfancyboy.github.io/edition-demo/lab/">
+<meta property="og:url" content="https://edition.ooo/proposal-lab">
 <style>
 html,body{margin:0;background:#FBEDE0;color:#1C1613;font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
 #lock{min-height:100vh;min-height:100svh;display:flex;align-items:center;justify-content:center;padding:28px;box-sizing:border-box}
 #lock .box{max-width:420px;width:100%;border-top:2px solid #DA0C1A;padding-top:16px}
 #lock .t{font-size:12.5px;font-weight:800;letter-spacing:.12em;margin-bottom:14px;color:#DA0C1A}
 #lock p{font-size:16px;line-height:1.65;margin:0;color:#5A4F47;word-break:keep-all}
+#lock a{display:inline-block;margin-top:14px;color:#DA0C1A;font-weight:700}
 </style>
 </head>
 <body>
-<div id="lock"><div class="box"><div class="t">실험 보고서 No.000</div><p id="lmsg">여는 중입니다.</p></div></div>
+<div id="lock"><div class="box"><div class="t">실험 보고서 No.000</div><p id="lmsg">보고서 주소가 바뀌었습니다. 새 주소로 옮기는 중입니다.</p><a id="go" href="https://edition.ooo/proposal-lab">옮겨지지 않으면 여기를 눌러 주세요</a></div></div>
 <script>
 (function(){
-var msg=document.getElementById('lmsg'),SK='ed-lab-k';
-function fromUrl(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;}
-function fail(t){msg.textContent=t;}
-async function start(){
- if(!window.crypto||!crypto.subtle){fail('이 브라우저에서는 열 수 없습니다. 크롬이나 사파리 최신 버전으로 열어 주세요.');return;}
- var k=null,s=null;
- try{k=new URLSearchParams(location.hash.slice(1)).get('k');}catch(e){}
- try{s=sessionStorage.getItem(SK);}catch(e){}
- var cand=k||s;
- if(!cand){fail('받은 주소 전체로 열어야 보입니다. 주소가 잘렸다면 보낸 사람에게 다시 받아 주세요.');return;}
- var buf;
- try{var r=await fetch('d.bin',{cache:'no-store'});if(!r.ok)throw 0;buf=new Uint8Array(await r.arrayBuffer());}
- catch(e){fail('보고서를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.');return;}
- var html;
- try{var key=await crypto.subtle.importKey('raw',fromUrl(cand),'AES-GCM',false,['decrypt']);var pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.subarray(0,12)},key,buf.subarray(12));html=new TextDecoder().decode(pt);}
- catch(e){fail('주소의 열쇠가 맞지 않습니다. 받은 주소 전체로 다시 열어 주세요.');return;}
- try{sessionStorage.setItem(SK,cand);}catch(e){}
- document.open();document.write(html);document.close();
-}
-start();
+/* 보고서를 edition.ooo 로 옮겼다. 받은 주소의 # 뒤(열쇠)를 그대로 붙여 넘긴다. # 뒤는 서버로 가지 않는다. */
+var base='https://edition.ooo/proposal-lab',k=null;
+try{k=new URLSearchParams(location.hash.slice(1)).get('k');}catch(e){}
+if(!k){try{k=sessionStorage.getItem('ed-lab-k');}catch(e){}}
+var to=base+(k?'#k='+k:'');
+var a=document.getElementById('go');if(a)a.href=to;
+try{location.replace(to);}catch(e){location.href=to;}
 })();
 </script>
 </body>
